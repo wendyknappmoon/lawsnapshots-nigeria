@@ -27,7 +27,7 @@ class CategoryController extends Controller
         $this->middleware('permission:update_category')->only(['edit', 'update']);
         $this->middleware('permission:delete_category')->only('destroy');
 
-        $this->middleware('demo')->only(['saveCategoryImgStatus','update', 'destroy']);
+        $this->middleware('demo')->only(['saveCategoryImgStatus', 'update', 'destroy']);
     }
 
     /**
@@ -48,12 +48,12 @@ class CategoryController extends Controller
         $categories = Category::where('category_type', 2)->get();
 
         $parent_categories = Category::where('category_type', 1)
-        ->where(function($query) {
-            $query->whereNull('parents_id')
-                ->orWhere('parents_id', '');
-        })->get();
+            ->where(function ($query) {
+                $query->whereNull('parents_id')
+                    ->orWhere('parents_id', '');
+            })->get();
         $languages = Language::all();
-        
+
         return view('category::create', compact('categories', 'parent_categories', 'languages'));
     }
 
@@ -115,18 +115,20 @@ class CategoryController extends Controller
                 'category_imgae'   => $path
             ]);
 
-            if($category && $request->category_type == 2){
+            if ($category && $request->category_type == 2) {
                 $topics = $request->category_topic;
-                
+
                 // Delete existing records by cat_slug
                 CategoryTopic::where('cat_slug', $slug)->delete();
 
                 // Insert new records
-                if(!empty($topics)){
+                if (!empty($topics)) {
                     foreach ($topics as $topic) {
                         CategoryTopic::create([
                             'cat_slug' => $slug,
-                            'topic' => $topic
+                            'topic' => $topic,
+                            'category_id' => $category->id,
+
                         ]);
                     }
                 }
@@ -163,15 +165,15 @@ class CategoryController extends Controller
 
         // Use query builder to join the tables and get the results
         $topics = DB::table('category_topics')
-                ->join('categories', 'categories.slug', '=', 'category_topics.topic')
-                ->select('category_topics.topic')
-                ->where('category_topics.cat_slug', $category->slug)
-                ->where('category_topics.deleted_at', Null)
-                ->pluck('category_topics.topic')
-                ->toArray();
+            ->join('categories', 'categories.slug', '=', 'category_topics.topic')
+            ->select('category_topics.topic')
+            ->where('category_topics.cat_slug', $category->slug)
+            ->where('category_topics.deleted_at', Null)
+            ->pluck('category_topics.topic')
+            ->toArray();
 
         $parent_categories = Category::where('category_type', 1)
-            ->where(function($query) {
+            ->where(function ($query) {
                 $query->whereNull('parents_id')
                     ->orWhere('parents_id', '');
             })->get();
@@ -179,7 +181,7 @@ class CategoryController extends Controller
         $parent_category = Category::where('id', $category->parents_id)->first();
         $languages = Language::all();
 
-        return view('category::edit', compact('categories','category', 'topics', 'parent_categories', 'parent_category', 'languages'));
+        return view('category::edit', compact('categories', 'category', 'topics', 'parent_categories', 'parent_category', 'languages'));
     }
 
     /**
@@ -218,8 +220,8 @@ class CategoryController extends Controller
         $path =  $category->category_imgae;
 
         if ($request->hasFile('category_image')) {
-             // Delete previous signature if it exists
-             Storage::delete('public/' . $category->category_imgae);
+            // Delete previous signature if it exists
+            Storage::delete('public/' . $category->category_imgae);
 
             $request_file = $request->file('category_image');
             $filename = time() . rand(10, 1000) . '.' . $request_file->extension();
@@ -247,19 +249,44 @@ class CategoryController extends Controller
                 'category_imgae'   => $path
             ]);
 
-            if($category_up && $request->category_type == 2) {
+            if ($category_up && $request->category_type == 2) {
                 $topics = $request->category_topic;
 
                 CategoryTopic::where('cat_slug', $slug)->delete();
 
                 // Insert new records
-                if(!empty($topics)){
+                // if (!empty($topics)) {
+                //     foreach ($topics as $topic) {
+                //         CategoryTopic::create([
+                //             'cat_slug' => $slug,
+                //             'topic' => $topic
+
+                //         ]);
+                //     }
+                // }
+
+                if (!empty($topics)) {
+                    // Get all current topics for the category
+                    $existingTopics = CategoryTopic::where('category_id', $category->id)
+                        ->pluck('topic')
+                        ->toArray();
+
                     foreach ($topics as $topic) {
-                        CategoryTopic::create([
-                            'cat_slug' => $slug,
-                            'topic' => $topic
-                        ]);
+                        CategoryTopic::updateOrCreate(
+                            [
+                                'category_id' => $category->id,
+                                'topic' => $topic
+                            ],
+                            [
+                                'cat_slug' => $slug
+                            ]
+                        );
                     }
+
+                    // Optional: delete old topics that are not in the updated list
+                    CategoryTopic::where('category_id', $category->id)
+                        ->whereNotIn('topic', $topics)
+                        ->delete();
                 }
             }
 
@@ -279,7 +306,8 @@ class CategoryController extends Controller
         }
     }
 
-    public function check_category_existence($slug){
+    public function check_category_existence($slug)
+    {
         return Category::where('slug', $slug)->exists();
     }
 
@@ -308,7 +336,7 @@ class CategoryController extends Controller
      */
     public function saveCategoryImgStatus(Category $category)
     {
-        $status = ($category->img_status==1?'0':'1');
+        $status = ($category->img_status == 1 ? '0' : '1');
         $contentStatus = $category->img_status == 1 ? '1' : '0';
 
         try {
@@ -340,5 +368,4 @@ class CategoryController extends Controller
             return response()->json(['fail' => 'fail']);
         }
     }
-
 }

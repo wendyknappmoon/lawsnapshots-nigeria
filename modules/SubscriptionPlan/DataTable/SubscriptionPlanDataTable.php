@@ -74,6 +74,7 @@ class SubscriptionPlanDataTable extends DataTable
             'price',
             'duration_days',
             'description',
+            'plan_type',
             'created_at',
             'action' => ['orderable' => false, 'searchable' => false],
         ];

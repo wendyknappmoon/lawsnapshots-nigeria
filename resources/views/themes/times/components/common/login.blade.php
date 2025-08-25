@@ -15,7 +15,7 @@
                 {{ localize('login') }}
             </h2>
             <div class="space-y-3 mt-6">
-                <a href="{{ route('connect-with-facebook') }}"
+                {{-- <a href="{{ route('connect-with-facebook') }}"
                     class="flex p-2 bg-social-facebook text-white gap-2 rounded-sm hover:bg-blue-700 transition_3">
                     <svg width="24" height="24" viewBox="0 0 14222 14222">
                         <circle cx="7111" cy="7112" r="7111" fill="#ffffff"></circle>
@@ -24,7 +24,7 @@
                             fill="#1877f2"></path>
                     </svg>
                     <span>{{ localize('connect_with_facebook') }}</span>
-                </a>
+                </a> --}}
                 <a href="{{ route('connect-with-google') }}"
                     class="flex p-2 bg-neutral-100 dark:bg-neutral-300 text-neutral-800 gap-2 rounded-sm hover:bg-neutral-200 transition_3">
                     <svg width="24" height="24" viewBox="0 0 128 128">

@@ -23,7 +23,7 @@
 
                         <div class="card-body">
                             <div class="row">
-                                <div class="col-md-10">
+                                {{-- <div class="col-md-10">
                                     <div class="form-group mb-2 mx-0 row">
                                         <label for="facebook_client_id"
                                             class="col-lg-3 col-form-label ps-0 label_facebook_client_id">
@@ -51,7 +51,7 @@
                                                 class="form-control"autocomplete="off">
                                         </div>
                                     </div>
-                                </div>
+                                </div> --}}
                                 <div class="col-md-10">
                                     <div class="form-group mb-2 mx-0 row">
                                         <label for="google_client_id"

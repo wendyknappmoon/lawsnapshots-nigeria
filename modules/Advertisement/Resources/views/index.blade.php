@@ -70,6 +70,6 @@
 @push('js')
 
     {{ $dataTable->scripts(attributes: ['type' => 'module']) }}
-    <script src="{{ asset('modules/dvertisement/js/advertisement.js') }}"></script>
+    <script src="{{ asset('modules/advertisement/js/advertisement.js') }}"></script>
 
 @endpush

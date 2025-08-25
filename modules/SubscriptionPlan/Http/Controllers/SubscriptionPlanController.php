@@ -46,11 +46,13 @@ class SubscriptionPlanController extends Controller
             // 'allow_social_sharing'  => 'required|boolean',
             'auto_renewal'          => 'required|boolean',
         ]);
+        $price = $request->plan_type === 'free' ? 0.00 : $request->price;
 
         // Store the data
         $plan = new SubscriptionPlan();
         $plan->title = $validated['title'];
-        $plan->price = $validated['price'];
+        $plan->price = $price;
+        $plan->plan_type = $validated['plan_type'];
         $plan->duration_days = $validated['duration'];
         $plan->description = $validated['description'];
         // $plan->frequency  = $validated['digest_frequency'];
@@ -99,23 +101,26 @@ class SubscriptionPlanController extends Controller
             'title' => 'required|string|max:255',
             'price' => 'required|numeric|min:0',
             // 'duration' => 'required|in:weekly,monthly,yearly',
-            // 'digest_frequency' => 'nullable|in:daily,weekly,monthly',
+            'digest_frequency' => 'nullable|in:daily,weekly,monthly',
             'max_news_per_digest' => 'nullable|integer|min:0',
             // 'allow_social_sharing' => 'required|boolean',
             // 'auto_renewal' => 'required|boolean',
         ]);
 
         $plan = SubscriptionPlan::findOrFail($id);
+        $price = $request->plan_type === 'free' ? 0.00 : $request->price;
+
 
         $plan->update([
             'title' => $request->title,
-            'price' => $request->price,
+            'price' => $price,
+            'plan_type' => $request->plan_type,
             'duration_days' => $request->duration,
             'description' => $request->description,
-            // 'frequency' => $request->digest_frequency,
+            'frequency' => $request->digest_frequency,
             'number_of_news' => $request->max_news_per_digest,
             // 'social_sharing' => $request->allow_social_sharing,
-            'auto_renewal' => $request->auto_renewal,
+            // 'auto_renewal' => $request->auto_renewal,
         ]);
 
         return redirect()->route('subscriptionplan.index')->with('success', localize('Subscription plan updated successfully.'));

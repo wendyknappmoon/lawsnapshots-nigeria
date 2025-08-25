@@ -80,7 +80,17 @@
   </style>
 </head>
 <body>
-
+@if(request()->has('just_logged_in'))
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        // Scroll to subscription section automatically
+        const subSection = document.querySelector('#subscriptionSection');
+        if (subSection) {
+            subSection.scrollIntoView({ behavior: 'smooth' });
+        }
+    });
+</script>
+@endif
   <div class="container py-5">
       {{-- Header Buttons --}}
         <div class="d-flex justify-content-between mb-4">
@@ -100,7 +110,7 @@
     </div>
 
     <div class="row text-center">
-      <!-- Premium -->
+      {{-- <!-- Premium -->
       @foreach ($subscription as $plan)
         <div class="col-md-4">
           <div class="plan-card plan-style-{{ $loop->index }}">
@@ -120,7 +130,111 @@
           </div>
         </div>
    
-  @endforeach
+  @endforeach --}}
+  {{-- @foreach ($subscription as $plan)
+    <div class="col-md-4">
+        <div class="plan-card plan-style-{{ $loop->index }}">
+            <h2>{{ $plan->title }}</h2>
+
+            {{-- Show "Free" for free plan, price for paid --}}
+            {{-- <h3>
+                @if($plan->plan_type === 'free')
+                    Free
+                @else
+                    ₦ {{ number_format($plan->price, 2) }}
+                @endif
+            </h3>
+
+            <p>
+                @if($plan->plan_type === 'free')
+                    Enjoy all free features, Cancel anytime.
+                @else
+                    Then ₦ {{ number_format($plan->price, 2) }} every year, Cancel anytime.
+                @endif
+            </p>
+
+            <hr style="border-color: rgba(255,255,255,0.2);">
+
+            <p>{!! \Illuminate\Support\Str::limit($plan->description, 200, '...') !!}</p>
+
+            {{-- ✅ Auth check: if user not logged in, open login modal instead of submitting form --}}
+            {{-- @if(Auth::guard('webuser')->check()) --}}
+                
+                {{-- Free plan → direct subscribe (no Stripe) --}}
+                {{-- @if($plan->plan_type === 'free') --}}
+                    {{-- <form method="POST" action="{{ route('subscriptions.subscribe', $plan->id) }}"> --}}
+                        {{-- @csrf --}}
+                        {{-- <button type="submit" class="subscribe-btn">Subscribe Free</button> --}}
+                    {{-- </form> --}}
+                {{-- @else --}}
+                    {{-- Paid plan → Stripe checkout --}}
+                    {{-- <form method="POST" action="{{ route('stripe.checkout') }}"> --}}
+                        {{-- @csrf --}}
+                        {{-- <input type="hidden" name="amount" value="{{ $plan->price }}"> --}}
+                        {{-- <input type="hidden" name="plan_name" value="{{ $plan->title }}"> --}}
+                        {{-- <input type="hidden" name="plan_id" value="{{ $plan->id }}"> --}}
+                        {{-- <button type="submit" class="subscribe-btn">Subscribe Now</button> --}}
+                    {{-- </form> --}}
+                {{-- @endif --}}
+
+            {{-- @else --}}
+                {{-- If user is not logged in → open login modal (not redirect to admin login) --}}
+                {{-- <button type="button" class="subscribe-btn" onclick="openLoginModal()">
+                    {{ $plan->plan_type === 'free' ? 'Subscribe Free' : 'Subscribe Now' }}
+                </button> --}}
+            {{-- @endif --}}
+
+        {{-- </div> --}}
+    {{-- </div>  --}}
+{{-- @endforeach --}} 
+<div id="subscriptionSection" class="row text-center">
+    @foreach ($subscription as $plan)
+        <div class="col-md-4">
+            <div class="plan-card plan-style-{{ $loop->index }}">
+                <h2>{{ $plan->title }}</h2>
+
+                <h3>
+                    @if($plan->plan_type === 'free') Free
+                    @else ₦ {{ number_format((float) $plan->price, 2) }}
+                    @endif
+                </h3>
+
+                <p>
+                    @if($plan->plan_type === 'free')
+                        Enjoy all free features, Cancel anytime.
+                    @else
+                        Then ₦ {{ number_format((float) $plan->price, 2) }} every year, Cancel anytime.
+                    @endif
+                </p>
+
+                <hr style="border-color: rgba(255,255,255,0.2);">
+                <p>{!! \Illuminate\Support\Str::limit($plan->description, 200, '...') !!}</p>
+
+                @if(Auth::guard('webuser')->check())
+                    @if($plan->plan_type === 'free')
+                        <form method="POST" action="{{ route('subscriptions.subscribe', $plan->id) }}">
+                            @csrf
+                            <button type="submit" class="subscribe-btn">Subscribe Free</button>
+                        </form>
+                    @else
+                        <form method="POST" action="{{ route('stripe.checkout') }}">
+                            @csrf
+                            <input type="hidden" name="plan_id" value="{{ $plan->id }}">
+                            <button type="submit" class="subscribe-btn">Subscribe Now</button>
+                        </form>
+                    @endif
+                @else
+                    <button type="button" class="subscribe-btn" onclick="openLoginModal()">
+                        {{ $plan->plan_type === 'free' ? 'Subscribe Free' : 'Subscribe Now' }}
+                    </button>
+                @endif
+            </div>
+        </div>
+    @endforeach
+</div>
+
+
+
 
 
 
@@ -155,10 +269,44 @@
       </div> --}}
     </div>
 
+
+
   </div>
 {{-- Footer --}}
     <footer class="text-center py-4 mt-5 bg-dark text-white">
         &copy; {{ date('Y') }} - Businessday Media Limited. All Rights Reserved.
     </footer>
+
+     {{-- @include('themes.news.components.common.login') --}}
+
+    <script>
+    function openLoginModal() {
+        const modal = document.getElementById('loginModal');
+        if (modal) {
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const closeModal = document.getElementById('closeModal');
+        if (closeModal) {
+            closeModal.addEventListener('click', function () {
+                const modal = document.getElementById('loginModal');
+                if (modal) {
+                    modal.classList.add('hidden');
+                    modal.classList.remove('flex');
+                }
+            });
+        }
+    });
+</script>
+
+
+
+
+</body>
 </body>
 </html>
+
+

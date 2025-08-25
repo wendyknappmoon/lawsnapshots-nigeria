@@ -80,7 +80,6 @@ class HomeController extends Controller
                 $months .= " , '" . date('F-' . $syear, strtotime("+$k month", strtotime("first day of this month"))) . "'";
                 $month_names[] = date('F-' . $syear, strtotime("+$k month", strtotime("first day of this month")));
             }
-
         }
 
         $data["monthly_comments"]  = $monthly_comments  = trim($monthly_comments, ',');
@@ -97,6 +96,7 @@ class HomeController extends Controller
 
         $data['total_subscribers'] = $total_subscribers = Subscriber::count();
         $data['today_subscribers'] = $today_subscribers = Subscriber::whereRaw('DATE(created_at) = ?', [date('Y-m-d')])->count();
+        $data['subscribed_user'] = $subscribed_user  = DB::table('subscriptions')->whereNotNull('payment_status')->where('stripe_payment_status', 'paid')->distinct('user_id')->count('user_id');
 
         $data['total_comments'] = $total_comments = NewsComment::count();
         $data['today_comments'] = $today_comments = NewsComment::whereRaw('DATE(created_at) = ?', [date('Y-m-d')])->count();
@@ -125,6 +125,7 @@ class HomeController extends Controller
             'today_post',
             'total_subscribers',
             'today_subscribers',
+            'subscribed_user',
             'total_comments',
             'today_comments',
             'total_hit',
@@ -211,7 +212,6 @@ class HomeController extends Controller
                 $months .= " , '" . date("F-" . $syear, strtotime("+$k month")) . "'";
                 $month_names[] = date("F-" . $syear, strtotime("+$k month"));
             }
-
         }
 
         $data["monthly_comments"]  = $monthly_comments  = trim($monthly_comments, ',');
@@ -302,7 +302,6 @@ class HomeController extends Controller
         }
 
         return (object) ['total_post' => 0, 'read_hit' => 0];
-
     }
 
     public function populer_post()
@@ -342,7 +341,6 @@ class HomeController extends Controller
         if ($result->isNotEmpty()) {
 
             return $result;
-
         } else {
 
             $result = NewsMst::select(
@@ -376,7 +374,6 @@ class HomeController extends Controller
 
             return $result;
         }
-
     }
 
     public function latest_post()
@@ -478,5 +475,4 @@ class HomeController extends Controller
 
         return (object) ['total_comment' => 0];
     }
-
 }

@@ -84,7 +84,7 @@
 
                     <button type="button"
                         class="w-full text-center p-2 bg-brand-primary hover:bg-red-700 text-neutral-50 gap-2 rounded-sm transition_3">
-                        Registerfdfdfdfs
+                        Register
                     </button>
                 </div>
             </div>

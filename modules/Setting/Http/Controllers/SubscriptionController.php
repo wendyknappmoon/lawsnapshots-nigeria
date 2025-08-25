@@ -23,14 +23,16 @@ class SubscriptionController extends Controller
      */
     public function index()
     {
-        $dbData = DB::table('subscriptions')
-            ->join('categories', 'categories.id', '=', 'subscriptions.category')
-            ->select('subscriptions.*', 'categories.category_name')
-            ->where('subscriptions.deleted_at', Null)
-            ->orderBy('subscriptions.id', 'DESC')
+        // $dbData = DB::table('subscriptions')
+        //     ->join('categories', 'categories.id', '=', 'subscriptions.category')
+        //     ->select('subscriptions.*', 'categories.category_name')
+        //     ->where('subscriptions.deleted_at', Null)
+        //     ->orderBy('subscriptions.id', 'DESC')
+        //     ->get();
+        $dbData = Subscription::with('webUser', 'plan')
+            ->where('stripe_payment_status', 'paid')
+            ->orderBy('id', 'DESC')
             ->get();
-
-
 
         return view('setting::subscription.index', compact('dbData'));
     }

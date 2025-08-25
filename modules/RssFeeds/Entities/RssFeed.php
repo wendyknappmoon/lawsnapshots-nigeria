@@ -5,6 +5,7 @@ namespace Modules\RssFeeds\Entities;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Database\Eloquent\Model;
 use Modules\Localize\Entities\Language;
+use Modules\Category\Entities\Category;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class RssFeed extends Model
@@ -23,14 +24,14 @@ class RssFeed extends Model
     ];
 
     protected $casts = [
-        'feed_name'=> 'string',
-        'slug'=> 'string',
-        'feed_url'=> 'string',
-        'posts'=> 'integer',
-        'paper_language'=> 'integer',
-        'show_button'=> 'integer',
+        'feed_name' => 'string',
+        'slug' => 'string',
+        'feed_url' => 'string',
+        'posts' => 'integer',
+        'paper_language' => 'integer',
+        'show_button' => 'integer',
         'button_text' => 'string',
-        'status'=> 'integer',
+        'status' => 'integer',
         'created_by' => 'integer',
         'updated_by' => 'integer',
         'created_at' => 'datetime',
@@ -54,5 +55,10 @@ class RssFeed extends Model
     public function language()
     {
         return $this->belongsTo(Language::class, 'paper_language');
+    }
+
+    public function categories()
+    {
+        return $this->belongsToMany(Category::class, 'category_user', 'user_id', 'category_id')->withTimestamps();
     }
 }

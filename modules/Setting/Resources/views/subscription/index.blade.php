@@ -17,42 +17,39 @@
                     <thead>
                         <tr>
                             <th class="text-center" width="5%">{{ localize('sl') }}</th>
-                            <th width="25%">{{ localize('name') }}</th>
-                            <th width="20%">{{ localize('email') }}</th>
-                            <th width="15%">{{ localize('phone') }}</th>
-                            <th width="15%">{{ localize('category') }}</th>
-                            <th width="15%">{{ localize('number_of_news') }}</th>
+                             <th width="10%">{{ localize('Plan Name') }}</th>
+                              <th width="10%">{{ localize('Plan Amount') }}</th>
+                              <th width="15%">{{ localize('Plan Expired') }}</th>
+                            <th width="10%">{{ localize('name') }}</th>
+                            <th width="15%">{{ localize('email') }}</th>
+                            <th width="10%">{{ localize('phone') }}</th>
+                            {{-- <th width="15%">{{ localize('category') }}</th> --}}
+                        {{-- <th width="15%">{{ localize('number_of_news') }}</th> --}}
                             <th width="15%">{{ localize('payment_status') }}</th>
                         </tr>
                     </thead>
                     <tbody>
-                        @forelse($dbData as $key => $data)
-                            <tr>
-                                <td class="text-center">{{ $key + 1 }}</td>
-                                <td>{{ $data->name }}</td>
-                                <td>{{ $data->email }}</td>
-                                <td>{{ $data->phone }}</td>
-                                <td>{{ $data->category_name }}</td>
-                                <td>{{ $data->number_of_news }}</td>
-                                <td>
-                                    @php  
-                                        if($data->payment_status==1){ 
-                                    @endphp
-                                        <span class="btn btn-info  mb-2 mr-1">{{localize('paid')}} </span>
-                                    @php  
-                                        }else{
-                                    @endphp
-                                        <span class="btn btn-danger  mb-2 mr-1">{{localize('unpaid')}} </span>
-                                    @php  
-                                        }
-                                    @endphp
-                                </td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="6" class="text-center">{{ localize('empty_data') }}</td>
-                            </tr>
-                        @endforelse
+                      @forelse($dbData as $key => $data)
+                        <tr>
+                            <td class="text-center">{{ $key + 1 }}</td>
+                             <td>{{ $data->plan->title ?? '' }}</td> 
+                             <td>{{ $data->plan->price ?? '' }}</td>
+                              <td>{{ $data->ends_at ?? '' }}</td>
+                            <td>{{ $data->webUser->name ?? '' }}</td>
+                            <td>{{ $data->webUser->email ?? '' }}</td>
+                            <td>{{ $data->webUser->phone ?? '' }}</td>
+                            <td>
+                
+                                    <span class="btn btn-info mb-2 mr-1">{{ localize('paid') }}</span>
+                   
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="6" class="text-center">{{ localize('empty_data') }}</td>
+                        </tr>
+                    @endforelse
+
                     </tbody>
                 </table>
             </div>

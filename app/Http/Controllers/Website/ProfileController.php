@@ -13,6 +13,8 @@ use App\Models\Subscription;
 use Modules\SubscriptionPlan\Entities\SubscriptionPlan;
 use App\Models\WebUser;
 use App\Jobs\SendDailyDigestJob;
+use Modules\Category\Entities\Category;
+use Modules\Category\Entities\CategoryTopic;
 
 class ProfileController extends Controller
 {
@@ -24,7 +26,11 @@ class ProfileController extends Controller
         $user = auth()->guard('webuser')->user();
         $subscription = SubscriptionPlan::get();
         $user_subscription = Subscription::with('plan')->where('user_id', $user->id)->get();
-        return ThemeHelper::view('account_setting', compact('user', 'subscription', 'user_subscription'));
+        $categories = Category::get();
+        $categories_topics = CategoryTopic::get();
+        $topics = CategoryTopic::where('category_id', $user->category_id)->get();
+
+        return ThemeHelper::view('account_setting', compact('user', 'subscription', 'user_subscription', 'categories', 'categories_topics'));
     }
 
     public function send()
@@ -89,12 +95,17 @@ class ProfileController extends Controller
             ],
             'banner'      => 'nullable|image|mimes:jpg,jpeg,png,webp,gif|max:2048',
             'profile'     => 'nullable|image|mimes:jpg,jpeg,png,webp,gif|max:2048',
+            // New fields
+            'category_id'         => 'nullable|exists:categories,id',
+            'category_topic_id'   => 'nullable|exists:category_topics,id',
         ]);
 
         $user->name = $request->user_name;
         $user->email = $request->user_email;
         $user->phone = $request->phone;
         $user->gender = $request->gender;
+        $user->category_ids = $request->categoryIds; // Laravel will automatically cast to JSON
+        $user->category_topic_ids = $request->categoryTopicIds;
 
         if ($request->filled('password')) {
             $user->password = Hash::make($request->password);

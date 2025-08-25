@@ -27,6 +27,20 @@
             {{-- Duration --}}
             <div class="col-md-6 mt-3">
                 <div class="form-group">
+                    <label for="plan_type" class="col-form-label fw-semibold">
+                        {{ localize('Plan Type') }} <span class="text-danger">*</span>
+                    </label>
+                    <select name="plan_type" id="plan_type" class="form-control" required>
+                        @php $selectedDuration = old('plan_type', $plan->plan_type ?? ''); @endphp
+                        <option value="free" {{ $selectedPlan_type == 'free' ? 'selected' : '' }}>{{ localize('Free') }}</option>
+                        <option value="paid" {{ $selectedPlan_type == 'paid' ? 'selected' : '' }}>{{ localize('Paid') }}</option>
+                        
+                    </select>
+                </div>
+            </div>
+
+            <div class="col-md-6 mt-3">
+                <div class="form-group">
                     <label for="duration" class="col-form-label fw-semibold">
                         {{ localize('duration') }} <span class="text-danger">*</span>
                     </label>
@@ -39,8 +53,9 @@
                 </div>
             </div>
 
+
             {{-- Digest Frequency --}}
-            {{-- <div class="col-md-6 mt-3">
+            <div class="col-md-6 mt-3">
                 <div class="form-group">
                     <label for="digest_frequency" class="col-form-label fw-semibold">
                         {{ localize('digest_frequency') }}
@@ -52,7 +67,7 @@
                         <option value="monthly" {{ $selectedFreq == 'monthly' ? 'selected' : '' }}>{{ localize('Monthly') }}</option>
                     </select>
                 </div>
-            </div> --}}
+            </div>
 
             
 
@@ -133,6 +148,25 @@
             filebrowserUploadMethod: 'form',
         });
     });
+</script>
+
+<script>
+    const typeSelect = document.getElementById('plan_type');
+    const priceInput = document.getElementById('price');
+
+    function handlePlanType() {
+        if (typeSelect.value === 'free') {
+            priceInput.value = "0.00";
+            priceInput.readOnly = true; // lock field
+        } else {
+            priceInput.readOnly = false;
+            priceInput.value = ""; // clear so admin can enter
+        }
+    }
+
+    typeSelect.addEventListener('change', handlePlanType);
+    // Run on page load too
+    handlePlanType();
 </script>
 
 

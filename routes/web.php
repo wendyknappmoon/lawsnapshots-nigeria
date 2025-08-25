@@ -30,6 +30,12 @@ Route::middleware('auth:webuser')->group(function () {
     Route::post('/stripe/checkout', [StripePaymentController::class, 'checkout'])->name('stripe.checkout');
     Route::get('/stripe/success', [StripePaymentController::class, 'success'])->name('stripe.success');
     Route::get('/stripe/cancel', [StripePaymentController::class, 'cancel'])->name('stripe.cancel');
+    // stripe payment Gateway
+    Route::post('/stripe/checkout', [StripePaymentController::class, 'checkout'])->name('stripe.checkout');
+    Route::get('/stripe/success', [StripePaymentController::class, 'success'])->name('stripe.success');
+    Route::get('/stripe/cancel', [StripePaymentController::class, 'cancel'])->name('stripe.cancel');
+    Route::post('/subscriptions/{plan}/subscribe', [StripePaymentController::class, 'subscribe'])
+        ->name('subscriptions.subscribe');
 });
 
 
@@ -176,6 +182,7 @@ Route::get('{lang}/archive', [WebsiteHomeController::class, 'archiveNews'])->nam
 
 Route::get('404-page-not-found', [WebsiteHomeController::class, 'errorPage'])->name('website.error-page');
 Route::get('{lang}/404-page-not-found', [WebsiteHomeController::class, 'langErrorPage'])->name('website.lang.error-page');
+Route::get('rss-feed', [WebsiteHomeController::class, 'rssFeed'])->name('website.rss-feed');
 
 Route::get('web-stories', [WebsiteHomeController::class, 'storyDetailsNews'])->name('website.story-details.news');
 Route::get('{lang}/web-stories', [WebsiteHomeController::class, 'storyDetailsLangNews'])->name('website.story-details.lang.news');
@@ -201,10 +208,7 @@ Route::prefix('webuser')->name('webuser.')->group(function () {
     Route::post('reset-password', [ResetPasswordController::class, 'reset'])->name('password.update');
 });
 
-// stripe payment Gateway
-Route::post('/stripe/checkout', [StripePaymentController::class, 'checkout'])->name('stripe.checkout');
-Route::get('/stripe/success', [StripePaymentController::class, 'success'])->name('stripe.success');
-Route::get('/stripe/cancel', [StripePaymentController::class, 'cancel'])->name('stripe.cancel');
+
 
 
 

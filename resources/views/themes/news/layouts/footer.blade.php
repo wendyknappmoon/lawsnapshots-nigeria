@@ -170,7 +170,18 @@
                         </li>
                     @endforeach
                 @endif
+                 <li class="nav_link">
+                <a href="{{route('website.rss-feed')}}">Rss Feed</a>
+             </li>
             </ul>
         </section>
     </div>
 </footer>
+
+<style>
+    section#cookie-banner .items-center {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+}
+    </style>

@@ -32,8 +32,7 @@
                         <p class="card-text fw-semi-bold">{{ $total_comments }}</p> 
                     </div>               
                 </div>
-            </a>             
-            
+            </a>              
         </div>
         <div class="card"> 
             <a href="{{route('subscriber.list')}}" target="_blank">
@@ -105,6 +104,19 @@
                     <p class="card-text fw-semi-bold">{{$user->total_reporter}}</p> 
                 </div>               
             </div>
+        </div>
+        <div class="card"> 
+            <a href="{{route('subscriber.list')}}" target="_blank">
+                <div class="card-body d-flex justify-content-center align-items-center gap-3">
+                    <div class="counter_icon">
+                        <i class="fas fa-tasks"></i>
+                    </div>
+                    <div>
+                        <h5 class="card-title text-capitalize fw-bold fs-19">{{localize('subscribed_users')}}</h5>
+                      <p class="card-text fw-semi-bold">{{$subscribed_user}}</p> 
+                    </div>               
+                </div>
+            </a> 
         </div>
     </section>
 

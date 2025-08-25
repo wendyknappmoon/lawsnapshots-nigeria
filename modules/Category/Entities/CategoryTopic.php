@@ -17,22 +17,23 @@ class CategoryTopic extends Model
         'id',
         'cat_slug',
         'topic',
+        'category_id'
     ];
 
     protected static function boot()
     {
         parent::boot();
-        if(Auth::check()){
-            self::creating(function($model) {
+        if (Auth::check()) {
+            self::creating(function ($model) {
                 $model->uuid = (string) Str::uuid();
                 $model->created_by = Auth::id();
             });
 
-            self::updating(function($model) {
+            self::updating(function ($model) {
                 $model->updated_by = Auth::id();
             });
 
-            self::deleted(function($model){
+            self::deleted(function ($model) {
                 $model->updated_by = Auth::id();
                 $model->save();
             });
@@ -41,6 +42,5 @@ class CategoryTopic extends Model
         static::addGlobalScope('sortByLatest', function (Builder $builder) {
             $builder->orderByDesc('id');
         });
-
     }
 }

@@ -26,6 +26,9 @@ use Modules\Category\Entities\Category;
 use Illuminate\Support\Facades\Validator;
 use Modules\Archive\Entities\NewsArchive;
 use Modules\VideoNews\Entities\VideoNews;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
+
 
 class HomeController extends Controller
 {
@@ -1332,5 +1335,105 @@ class HomeController extends Controller
     public function langErrorPage($language = '')
     {
         return ThemeHelper::view('error-page');
+    }
+    public function rssFeed()
+    {
+
+        $categories = Category::where('status', 1)->get();
+        $feeds = RssFeed::where('status', 1)->get();
+
+        $groupedNews = [];
+
+        foreach ($categories as $category) {
+            $keywords = [];
+
+            // Add category name and meta keywords
+            $keywords[] = strtolower(trim($category->category_name));
+
+            if (!empty($category->meta_keywords)) {
+                $metaParts = explode(',', $category->meta_keywords);
+                foreach ($metaParts as $meta) {
+                    $keywords[] = strtolower(trim($meta));
+                }
+            }
+
+            $keywords = array_unique($keywords);
+
+            // Initialize array for this category
+            $groupedNews[$category->category_name] = [];
+
+            foreach ($feeds as $feed) {
+                try {
+                    set_time_limit(180);
+                    $cacheKey = 'rss_feeds_' . md5($feed->feed_url);
+
+                    $response = Cache::remember($cacheKey, now()->addMinutes(20), function () use ($feed) {
+                        return Http::timeout(10)->get($feed->feed_url);
+                    });
+                    if (!$response->ok()) continue;
+
+                    $xml = simplexml_load_string($response->body(), "SimpleXMLElement", LIBXML_NOCDATA);
+                    if (!$xml || !isset($xml->channel->item)) continue;
+
+                    foreach ($xml->channel->item as $item) {
+                        // $pubDate = Carbon::parse((string) $item->pubDate);
+
+                        // // Skip if older than 30 days
+                        // if ($pubDate->lt(Carbon::now()->subDays(30))) {
+                        //     continue;
+                        // }
+                        $pubDateString = (string) $item->pubDate;
+
+                        if (empty($pubDateString)) {
+                            // No pubDate, skip this item or handle differently
+                            continue;
+                        }
+
+                        try {
+                            $pubDate = Carbon::parse($pubDateString);
+                        } catch (\Exception $e) {
+                            // Invalid date format, skip item
+                            continue;
+                        }
+
+                        // if ($pubDate->lt(Carbon::now()->subDays(30))) {
+                        //     continue;
+                        // }
+
+
+                        $title = strtolower((string) $item->title);
+                        $description = strtolower((string) ($item->description ?? ''));
+                        $categoriesFromItem = [];
+
+                        if (isset($item->category)) {
+                            foreach ($item->category as $cat) {
+                                $categoriesFromItem[] = strtolower((string) $cat);
+                            }
+                        }
+
+                        $textToMatch = $title . ' ' . $description . ' ' . implode(' ', $categoriesFromItem);
+
+                        foreach ($keywords as $keyword) {
+                            if (str_contains($textToMatch, $keyword)) {
+                                $groupedNews[$category->category_name][] = [
+                                    'title' => (string) $item->title,
+                                    'link' => (string) $item->link,
+                                    'pubDate' => (string) $item->pubDate,
+                                    'source' => $feed->feed_name,
+                                ];
+                                break; // Don't double-match
+                            }
+                        }
+                    }
+                } catch (\Throwable $e) {
+                    Log::error("Failed to fetch feed: {$feed->feed_name}, Error: " . $e->getMessage());
+                }
+            }
+        }
+
+        return view('themes.news.layouts.rss_feed', [
+            'categories' => $categories,
+            'groupedNews' => $groupedNews
+        ]);
     }
 }

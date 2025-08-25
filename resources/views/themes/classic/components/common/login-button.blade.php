@@ -83,4 +83,7 @@
   }
 </style>
 
+  {{-- {{ localize('registration') }} --}}
+                {{-- {{ localize('subscribe') }} --}}
+
 

@@ -164,7 +164,7 @@
 
         <div class="grid grid-cols-1 lg:grid-cols-5 my-4 lg:my-10  2xl:gap-16 space-y-4 lg:space-y-0 lg:gap-4">
             <!-- Left Section (Tabs) -->
-            <div class="lg:space-y-1 flex items-center gap-2 lg:block overflow-x-auto pb-2 lg:pb-0">
+            {{-- <div class="lg:space-y-1 flex items-center gap-2 lg:block overflow-x-auto pb-2 lg:pb-0">
                 <button type="button" data-tab="update_profile" class="tab_item profile_tab profile_tab_active">
                     {{ localize('update_profile') }}
                 </button>
@@ -177,7 +177,33 @@
                 <button type="button" data-tab="subscription_plan" class="tab_item profile_tab">
                     {{ localize('Subscription Plan') }}
                 </button>
-            </div>
+            </div> --}}
+
+            @php
+            // Check if the user has a subscription
+            $hasSubscription = $user->subscriptions()->exists(); // adjust according to your relation
+        @endphp
+
+        <!-- Left Section (Tabs) -->
+        <div class="lg:space-y-1 flex items-center gap-2 lg:block overflow-x-auto pb-2 lg:pb-0">
+            <button type="button" data-tab="update_profile" 
+                class="tab_item profile_tab {{ $hasSubscription ? 'profile_tab_active' : '' }}">
+                {{ localize('update_profile') }}
+            </button>
+            <button type="button" data-tab="delete_account" 
+                class="tab_item profile_tab">
+                {{ localize('delete_account') }}
+            </button>
+            <button type="button" data-tab="my_subscription" 
+                class="tab_item profile_tab">
+                {{ localize('My Subscription') }}
+            </button>
+            <button type="button" data-tab="subscription_plan" 
+                class="tab_item profile_tab {{ !$hasSubscription ? 'profile_tab_active' : '' }}">
+                {{ localize('Subscription Plan') }}
+            </button>
+        </div>
+
 
             <!-- Right Tab Content -->
             <div class="col-span-4" style='flex-direction: column;'>
@@ -215,7 +241,7 @@
                         <h3 class="fw-bold mt-3">Annual Plans</h3>
                     </div>
                             <div class="row text-center">
-                            @foreach ($subscription as $plan)
+                            {{-- @foreach ($subscription as $plan)
                             <div class="col-md-4">
                             <div class="plan-card plan-style-{{ $loop->index }}">
                                 <h2>{{ $plan->title }}</h2>
@@ -234,7 +260,53 @@
                             </div>
                             </div>
                     
-                   @endforeach
+                          @endforeach --}}
+
+                          <div id="subscriptionSection" class="row text-center">
+    @foreach ($subscription as $plan)
+        <div class="col-md-4">
+            <div class="plan-card plan-style-{{ $loop->index }}">
+                <h2>{{ $plan->title }}</h2>
+
+                <h3>
+                    @if($plan->plan_type === 'free') Free
+                    @else ₦ {{ number_format((float) $plan->price, 2) }}
+                    @endif
+                </h3>
+
+                <p>
+                    @if($plan->plan_type === 'free')
+                        Enjoy all free features, Cancel anytime.
+                    @else
+                        Then ₦ {{ number_format((float) $plan->price, 2) }} every year, Cancel anytime.
+                    @endif
+                </p>
+
+                <hr style="border-color: rgba(255,255,255,0.2);">
+                <p>{!! \Illuminate\Support\Str::limit($plan->description, 200, '...') !!}</p>
+
+                @if(Auth::guard('webuser')->check())
+                    @if($plan->plan_type === 'free')
+                        <form method="POST" action="{{ route('subscriptions.subscribe', $plan->id) }}">
+                            @csrf
+                            <button type="submit" class="subscribe-btn">Subscribe Free</button>
+                        </form>
+                    @else
+                        <form method="POST" action="{{ route('stripe.checkout') }}">
+                            @csrf
+                            <input type="hidden" name="plan_id" value="{{ $plan->id }}">
+                            <button type="submit" class="subscribe-btn">Subscribe Now</button>
+                        </form>
+                    @endif
+                @else
+                    <button type="button" class="subscribe-btn" onclick="openLoginModal()">
+                        {{ $plan->plan_type === 'free' ? 'Subscribe Free' : 'Subscribe Now' }}
+                    </button>
+                @endif
+            </div>
+        </div>
+    @endforeach
+</div>
                     </div>
                    
                 </div>
@@ -273,7 +345,7 @@
         </div>
     </section>
 
-    @push('custom-js')
+    {{-- @push('custom-js')
         <script>
            document.addEventListener('DOMContentLoaded', function() {
     // Hide all tab content initially
@@ -290,15 +362,54 @@
 
             // Check if the target content exists and then show it
             const targetContent = document.getElementById(targetTab + '-content');
+                if (targetContent) {
+                    targetContent.classList.remove('hidden'); // Show the content div
+                } else {
+                        console.error(`Content with ID ${targetTab}-content not found`);
+                    }
+                });
+            });
+        });
+        </script>
+    @endpush --}}
+    @push('custom-js')
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Hide all tab content initially
+    const allTabContents = document.querySelectorAll('[id$="-content"]');
+    allTabContents.forEach(content => content.classList.add('hidden'));
+
+    // Add event listeners to each tab item
+    document.querySelectorAll('.tab_item').forEach(tab => {
+        tab.addEventListener('click', function () {
+            const targetTab = this.getAttribute('data-tab');
+
+            // Hide all content sections first
+            allTabContents.forEach(content => content.classList.add('hidden'));
+
+            // Show the clicked tab's content
+            const targetContent = document.getElementById(targetTab + '-content');
             if (targetContent) {
-                targetContent.classList.remove('hidden'); // Show the content div
+                targetContent.classList.remove('hidden');
             } else {
                 console.error(`Content with ID ${targetTab}-content not found`);
             }
         });
     });
-});
 
-        </script>
-    @endpush
+    // ✅ Default tab logic from Blade
+    @if(!$user->subscriptionPlan) 
+        const defaultTab = document.querySelector('[data-tab="subscription_plan"]');
+    @else
+        const defaultTab = document.querySelector('[data-tab="profile"]');
+    @endif
+
+    if (defaultTab) {
+        defaultTab.click(); // Trigger the click so content is shown
+    }
+});
+</script>
+
+@endpush
+
 </x-web-layout>

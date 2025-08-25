@@ -111,5 +111,5 @@
 
 @push('js')
     <script src="{{ asset('backend/assets/plugins/Bootstrap-5-Tag-Input/tagsinput.js') }}"></script>
-    <script src="{{ asset('modules\News/js/news.js') }}"></script>
+    <script src="{{ asset('modules/news/js/news.js') }}"></script>
 @endpush

@@ -18,8 +18,10 @@
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^ index.php
-
 </IfModule>
+
+# ✅ Allow script to run up to 3 minutes
+php_value max_execution_time 180
 
 
 

@@ -8,6 +8,9 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use App\Notifications\ResetPasswordForWebUserNotification;
 use Illuminate\Contracts\Auth\Authenticatable as AuthenticatableContract;
 use App\Models\Subscription;
+use Modules\Category\Entities\Category;
+
+
 
 class WebUser extends Authenticatable implements AuthenticatableContract
 {
@@ -24,7 +27,9 @@ class WebUser extends Authenticatable implements AuthenticatableContract
         "remember_token",
         "status",
         "avatar",
-        "bg_image"
+        "bg_image",
+        'category_ids' => 'array',
+        'category_topic_ids' => 'array',
     ];
 
     protected $casts = [
@@ -36,7 +41,9 @@ class WebUser extends Authenticatable implements AuthenticatableContract
         "password" => "string",
         "status" => "boolean",
         "avatar" => "string",
-        "bg_image" => "string"
+        "bg_image" => "string",
+        'category_ids' => 'array',
+        'category_topic_ids' => 'array',
     ];
 
     public function sendPasswordResetNotification($token)
@@ -47,5 +54,10 @@ class WebUser extends Authenticatable implements AuthenticatableContract
     public function subscriptions()
     {
         return $this->hasMany(subscription::class, 'user_id'); // adjust 'user_id' if needed
+    }
+
+    public function categories()
+    {
+        return $this->belongsToMany(Category::class, 'user_id', 'category_id')->withTimestamps();
     }
 }
